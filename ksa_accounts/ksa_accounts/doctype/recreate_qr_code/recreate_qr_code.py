@@ -23,9 +23,8 @@ class RecreateQRCode(Document):
 		if total_invoices:
 			progress = 0
 			step = 100 / total_invoices
+			frappe.publish_progress(1, f'Updating {total_invoices} Sales Invoices')
 			for invoice in sales_invoices:
-				frappe.publish_progress(1, f'Updating {total_invoices} Sales Invoices')
-
 				file_name = frappe.get_value(
 					'File',
 					{
@@ -45,6 +44,6 @@ class RecreateQRCode(Document):
 				)
 
 				progress += step
-				frappe.publish_progress(step * 100, f'Updating {total_invoices} Sales Invoices')
+				frappe.publish_progress(progress, f'Updating {total_invoices} Sales Invoices')
 
 			frappe.publish_progress(100, f'Updating {total_invoices} Sales Invoices')
