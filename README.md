@@ -10,7 +10,7 @@ Localisation App for KSA Accounts
 
 
 
-To generate this report make the approriate selection in the account it self. The report will also incorporate enteries from the JV.
+To generate this report make the appropriate selection in the account itself. The report will also incorporate entries from the JV.
 
 ![Kapture 2022-01-23 at 23.01.47 KSA VAT Report](README.assets/Kapture%202022-01-23%20at%2023.01.47%20KSA%20VAT%20Report.gif)
 
