@@ -3,7 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
-from erpnext.regional.saudi_arabia.utils import create_qr_code
+from erpnext_ksa.utils import create_qr_code
 
 
 class RecreateQRCode(Document):
