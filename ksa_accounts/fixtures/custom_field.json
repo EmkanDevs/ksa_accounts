@@ -1,6 +1,5 @@
 [
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -32,7 +31,6 @@
   "length": 0,
   "mandatory_depends_on": null,
   "modified": "2022-05-15 17:29:53.826855",
-  "modules": null,
   "name": "Sales Invoice-apply_retention_deduction",
   "no_copy": 0,
   "non_negative": 0,
@@ -52,11 +50,9 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  },
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -88,7 +84,6 @@
   "length": 0,
   "mandatory_depends_on": null,
   "modified": "2022-05-15 17:29:55.497452",
-  "modules": null,
   "name": "Sales Invoice-apply_advance_deduction",
   "no_copy": 0,
   "non_negative": 0,
@@ -108,11 +103,9 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  },
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -144,7 +137,6 @@
   "length": 0,
   "mandatory_depends_on": "",
   "modified": "2022-01-23 22:29:01.305339",
-  "modules": null,
   "name": "Account-ksa_account_type",
   "no_copy": 0,
   "non_negative": 0,
@@ -164,11 +156,9 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  },
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -200,11 +190,10 @@
   "length": 0,
   "mandatory_depends_on": "eval: doc.ksa_account_type",
   "modified": "2022-01-23 23:59:43.279026",
-  "modules": null,
   "name": "Account-ksa_account_title",
   "no_copy": 0,
   "non_negative": 0,
-  "options": "\nStandard Rated Sales\nPrivate Healthcare/Private Educate Sales to Citizens\nExports\nExempt Sales\nStandard Rated Domestic Purchases\nImports Subject to VAT paid on Customs\nImports Subject to VAT Accounted for through reverse charge mechanism\nZero Rated Purchases\nExempt Purchases",
+  "options": "\nStandard Rated Sales\nZero Rated Sales\nPrivate Healthcare/Private Educate Sales to Citizens\nExports\nExempt Sales\nStandard Rated Domestic Purchases\nImports Subject to VAT paid on Customs\nImports Subject to VAT Accounted for through reverse charge mechanism\nZero Rated Purchases\nExempt Purchases",
   "parent": null,
   "parentfield": null,
   "parenttype": null,
@@ -220,11 +209,9 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  },
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -256,7 +243,6 @@
   "length": 0,
   "mandatory_depends_on": "eval: doc.ksa_account_type == 'Sales' || doc.ksa_account_type == 'Purchases'",
   "modified": "2022-01-23 23:59:44.893035",
-  "modules": null,
   "name": "Account-ksa_account_position",
   "no_copy": 0,
   "non_negative": 1,
@@ -276,11 +262,9 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  },
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -312,7 +296,6 @@
   "length": 0,
   "mandatory_depends_on": "eval: doc.apply_retention_deduction",
   "modified": "2022-05-15 12:13:50.188622",
-  "modules": null,
   "name": "Sales Invoice-retention_deduction_percentage",
   "no_copy": 0,
   "non_negative": 0,
@@ -332,11 +315,9 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  },
  {
-  "active_module": null,
   "allow_in_quick_entry": 0,
   "allow_on_submit": 0,
   "bold": 0,
@@ -368,7 +349,6 @@
   "length": 0,
   "mandatory_depends_on": "eval: doc.apply_advance_deduction",
   "modified": "2022-05-15 12:13:52.105639",
-  "modules": null,
   "name": "Sales Invoice-advance_deduction_percentage",
   "no_copy": 0,
   "non_negative": 0,
@@ -388,7 +368,6 @@
   "search_index": 0,
   "translatable": 0,
   "unique": 0,
-  "versions": [],
   "width": null
  }
 ]
