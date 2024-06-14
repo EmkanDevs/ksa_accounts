@@ -184,7 +184,8 @@ fixtures = [
                 "name",
                 "in",
                 [
-                    "custom_voucher_type",
+                    "Account-custom_ksa_account_title",
+                    "Account-custom_voucher_type",
                     "Account-ksa_account_position",
                     "Account-ksa_account_title",
                     "Account-ksa_account_type",
