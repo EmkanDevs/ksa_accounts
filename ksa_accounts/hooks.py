@@ -44,7 +44,7 @@ app_license = "MIT"
 
 # website user home page (by Role)
 # role_home_page = {
-#	"Role": "home_page"
+# "Role": "home_page"
 # }
 
 # Generators
@@ -96,10 +96,10 @@ app_license = "MIT"
 # Hook on document methods and events
 
 doc_events = {
-	"Sales Invoice": {
-		"validate": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
-		"on_submit": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry"
-	}
+    "Sales Invoice": {
+        "validate": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
+        "on_submit": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
+    }
 }
 
 # Scheduled Tasks
@@ -151,24 +151,22 @@ doc_events = {
 # --------------------
 
 user_data_fields = [
-	{
-		"doctype": "{doctype_1}",
-		"filter_by": "{filter_by}",
-		"redact_fields": ["{field_1}", "{field_2}"],
-		"partial": 1,
-	},
-	{
-		"doctype": "{doctype_2}",
-		"filter_by": "{filter_by}",
-		"partial": 1,
-	},
-	{
-		"doctype": "{doctype_3}",
-		"strict": False,
-	},
-	{
-		"doctype": "{doctype_4}"
-	}
+    {
+        "doctype": "{doctype_1}",
+        "filter_by": "{filter_by}",
+        "redact_fields": ["{field_1}", "{field_2}"],
+        "partial": 1,
+    },
+    {
+        "doctype": "{doctype_2}",
+        "filter_by": "{filter_by}",
+        "partial": 1,
+    },
+    {
+        "doctype": "{doctype_3}",
+        "strict": False,
+    },
+    {"doctype": "{doctype_4}"},
 ]
 
 # Authentication and authorization
@@ -179,20 +177,24 @@ user_data_fields = [
 # ]
 
 fixtures = [
-	{
-		"dt":
-		"Custom Field",
-		"filters": [[
-			"name", "in",
-			[
-				'Account-ksa_account_position',
-				'Account-ksa_account_title',
-				'Account-ksa_account_type',
-				'Sales Invoice-apply_advance_deduction',
-				'Sales Invoice-apply_retention_deduction',
-				'Sales Invoice-advance_deduction_percentage',
-				'Sales Invoice-retention_deduction_percentage'
-			]
-		]]
-	}
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "Account-custom_ksa_account_title",
+                    "Account-custom_voucher_type",
+                    "Account-ksa_account_position",
+                    "Account-ksa_account_title",
+                    "Account-ksa_account_type",
+                    "Sales Invoice-apply_advance_deduction",
+                    "Sales Invoice-apply_retention_deduction",
+                    "Sales Invoice-advance_deduction_percentage",
+                    "Sales Invoice-retention_deduction_percentage",
+                ],
+            ]
+        ],
+    }
 ]
