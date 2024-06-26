@@ -24,9 +24,8 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "is_submittable": 1,
  "links": [],
- "modified": "2024-06-24 15:23:51.504756",
+ "modified": "2024-06-26 09:36:16.715567",
  "modified_by": "Administrator",
  "module": "KSA Accounts",
  "name": "KSA Account Title",
@@ -43,7 +42,6 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "submit": 1,
    "write": 1
   }
  ],
