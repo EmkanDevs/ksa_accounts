@@ -100,9 +100,14 @@ def get_data(filters):
         acc_doc = frappe.get_doc("Account", account.name)
         if account.ksa_account_title in purchases_data:
             # Get Amounts and adjustments
-            result = get_account_value(
-                filters, account.name, acc_doc.custom_voucher_type
-            )
+            if account.custom_include_vat:
+                result = get__purchase_account_value(
+                    filters, account.name, acc_doc.custom_voucher_type
+                )
+            else:
+                result = get_account_value(
+                    filters, account.name, acc_doc.custom_voucher_type
+                )
             purchases_data[account.ksa_account_title]["amount"] += result["debit"]
             purchases_data[account.ksa_account_title]["adjustment"] += result["credit"]
         else:
@@ -114,6 +119,28 @@ def get_data(filters):
                 "amount": result["debit"],
                 "adjustment": result["credit"],
                 "vat": 0,
+            }
+    # Getting VAT on Expense
+    vat_expense_accounts = get_accounts("VAT on Expense")
+    purchases_data = {}
+    for account in vat_expense_accounts:
+        acc_doc = frappe.get_doc("Account", account.name)
+        if account.ksa_account_title in purchases_data:
+            # Get Amounts and adjustments
+            result = get_account_value(
+                filters, account.name, acc_doc.custom_voucher_type
+            )
+            purchases_data[account.ksa_account_title]["amount"] += result["debit"]
+            purchases_data[account.ksa_account_title]["adjustment"] += result["credit"]
+        else:
+            # Get Amounts and adjustments
+            result = get_account_value(
+                filters, account.name, acc_doc.custom_voucher_type
+            )
+            purchases_data[account.ksa_account_title] = {
+                "amount": 0,
+                "adjustment": result["credit"],
+                "vat": result["debit"],
             }
 
     # Gettings VAT on Purchases
@@ -234,6 +261,85 @@ def get_account_value(filters, account_name, voucher_types):
         is_cancelled = 0 AND
         posting_date BETWEEN %(from_date)s and %(to_date)s AND
         account = %(account)s 
+        {voucher_type_filter}
+    """
+
+    result = frappe.db.sql(
+        query,
+        {
+            "company": filters["company"],
+            "from_date": from_date,
+            "to_date": to_date,
+            "account": account_name,
+            "voucher_type_values": voucher_type_values if voucher_types else None,
+        },
+        as_dict=1,
+    )
+
+    return {
+        "debit": result[0]["debit"] if result[0]["debit"] is not None else 0,
+        "credit": result[0]["credit"] if result[0]["credit"] is not None else 0,
+    }
+
+
+def get__purchase_account_value(filters, account_name, voucher_types):
+    """(dict, string, list) => dict
+
+    Get sum of debit and credit between the given date range, filtered by voucher type if provided
+    """
+    from_date = getdate(filters["from_date"])
+    to_date = getdate(filters["to_date"])
+
+    # Retrieve voucher types from the child table
+    voucher_type_filter = ""
+    voucher_type_values = []
+
+    if voucher_types:
+        voucher_type_values = [v.voucher_name for v in voucher_types]
+        voucher_type_filter = "AND gl.voucher_type IN %(voucher_type_values)s"
+
+    # Build the base query
+    query = f"""
+    SELECT
+        SUM(gl.debit_in_account_currency) as debit,
+        SUM(gl.credit_in_account_currency) as credit
+    FROM
+        `tabGL Entry` gl
+    """
+
+    # Add conditional joins based on voucher type
+    if "Journal Entry" in voucher_type_values:
+        query += """
+        LEFT JOIN
+            `tabJournal Entry Account` jea ON gl.voucher_type = 'Journal Entry' 
+            AND jea.parent = gl.voucher_no 
+            AND jea.account = gl.account
+            AND jea.account IN (SELECT name FROM `tabAccount` WHERE ksa_account_type = 'VAT on Purchase')
+        """
+    if "Sales Invoice" in voucher_type_values:
+        query += """
+        LEFT JOIN
+            `tabSales Taxes and Charges` stc ON gl.voucher_type = 'Sales Invoice' 
+            AND stc.parent = gl.voucher_no 
+            AND stc.account_head = gl.account
+            AND stc.account_head IN (SELECT name FROM `tabAccount` WHERE ksa_account_type = 'VAT on Purchase')
+        """
+    if "Purchase Invoice" in voucher_type_values:
+        query += """
+        LEFT JOIN
+            `tabPurchase Taxes and Charges` ptc ON gl.voucher_type = 'Purchase Invoice' 
+            AND ptc.parent = gl.voucher_no 
+            AND ptc.account_head = gl.account
+            AND ptc.account_head IN (SELECT name FROM `tabAccount` WHERE ksa_account_type = 'VAT on Purchase')
+        """
+
+    # Add the WHERE clause
+    query += f"""
+    WHERE
+        gl.company = %(company)s AND
+        gl.is_cancelled = 0 AND
+        gl.posting_date BETWEEN %(from_date)s and %(to_date)s AND
+        gl.account = %(account)s 
         {voucher_type_filter}
     """
 

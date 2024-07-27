@@ -184,6 +184,7 @@ fixtures = [
                 "name",
                 "in",
                 [
+                    "Account-custom_include_vat",
                     "Account-custom_ksa_account_title",
                     "Account-custom_voucher_type",
                     "Account-ksa_account_position",
