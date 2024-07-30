@@ -99,11 +99,13 @@ def get_data(filters):
     for account in purchases_accounts:
         acc_doc = frappe.get_doc("Account", account.name)
         if account.ksa_account_title in purchases_data:
+
             # Get Amounts and adjustments
-            if account.custom_include_vat:
+            if acc_doc.custom_include_vat:
                 result = get__purchase_account_value(
                     filters, account.name, acc_doc.custom_voucher_type
                 )
+
             else:
                 result = get_account_value(
                     filters, account.name, acc_doc.custom_voucher_type
