@@ -22,15 +22,12 @@ def get_data(filters):
 
     for account in sales_accounts:
         acc_doc = frappe.get_doc("Account", account.name)
+        result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
 
         if account.ksa_account_title in sales_data:
-            # Get Amounts and adjustments
-            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
             sales_data[account.ksa_account_title]["amount"] += result["credit"]
             sales_data[account.ksa_account_title]["adjustment"] += result["debit"]
         else:
-            # Get Amounts and adjustments
-            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
             sales_data[account.ksa_account_title] = {
                 "amount": result["credit"],
                 "adjustment": result["debit"],
@@ -41,25 +38,21 @@ def get_data(filters):
     vat_sales_accounts = get_accounts("VAT on Sales")
     for account in vat_sales_accounts:
         acc_doc = frappe.get_doc("Account", account.name)
+        result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
 
         if account.ksa_account_title in sales_data:
-            # Get VAT
-            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
-            sales_data[account.ksa_account_title]["vat"] += result["credit"]
-            sales_data[account.ksa_account_title]["vat"] -= result["debit"]
+            sales_data[account.ksa_account_title]["vat"] += result["credit"] - result["debit"]
         else:
-            # Get VAT
-            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
-            sales_data[account.ksa_account_title] = {"vat": result["credit"]}
-            sales_data[account.ksa_account_title]["vat"] -= result["debit"]
+            sales_data[account.ksa_account_title] = {
+                "amount": 0,
+                "adjustment": 0,
+                "vat": result["credit"] - result["debit"],
+            }
 
     for key, value in sales_data.items():
-        if "amount" not in value:
-            value["amount"] = 0
-        if "adjustment" not in value:
-            value["adjustment"] = 0
-        if "vat" not in value:
-            value["vat"] = 0
+        value["amount"] = value.get("amount", 0)
+        value["adjustment"] = value.get("adjustment", 0)
+        value["vat"] = value.get("vat", 0)
 
         append_data(data, key, value["amount"], value["adjustment"], value["vat"])  # noqa
         grand_total_taxable_amount += value["amount"]
@@ -79,9 +72,6 @@ def get_data(filters):
     append_data(data, "", "", "", "")
 
     # Purchase Heading
-    grand_total_taxable_amount = 0
-    grand_total_taxable_adjustment_amount = 0
-    grand_total_tax = 0
     append_data(data, "VAT on Purchases", "", "", "")
 
     # Getting Purchases
@@ -90,53 +80,56 @@ def get_data(filters):
 
     for account in purchases_accounts:
         acc_doc = frappe.get_doc("Account", account.name)
-        
+
+        if acc_doc.custom_include_vat == 1:
+            result = get_purchase_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
+        else:
+            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
+
         if account.ksa_account_title in purchases_data:
-            # Get Amounts and adjustments
-            if acc_doc.custom_include_vat == 1:
-                result = get_purchase_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
-            else:
-                result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
             purchases_data[account.ksa_account_title]["amount"] += result["debit"]
             purchases_data[account.ksa_account_title]["adjustment"] += result["credit"]
         else:
-            if acc_doc.custom_include_vat == 1:
-                result = get_purchase_account_value(filters, account.name, acc_doc.custom_voucher_type)
-            else:
-                result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)            
             purchases_data[account.ksa_account_title] = {
                 "amount": result["debit"],
                 "adjustment": result["credit"],
                 "vat": 0,
             }
 
-
     # Getting VAT on Expense
     vat_expense_accounts = get_accounts("VAT on Expense")
     for account in vat_expense_accounts:
         acc_doc = frappe.get_doc("Account", account.name)
-        
+        result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
+
         if account.ksa_account_title in purchases_data:
-            # Get Amounts and adjustments
-            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)
-            purchases_data[account.ksa_account_title]["vat"] += result["debit"]
-            purchases_data[account.ksa_account_title]["vat"] -= result["credit"]
+            purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]
         else:
-            # Get Amounts and adjustments
-            result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)
             purchases_data[account.ksa_account_title] = {
                 "amount": 0,
                 "adjustment": 0,
-                "vat": result["debit"],
+                "vat": result["debit"] - result["credit"],
+            }
+
+    # Getting VAT on Purchases
+    vat_purchases_accounts = get_accounts("VAT on Purchases")
+    for account in vat_purchases_accounts:
+        acc_doc = frappe.get_doc("Account", account.name)
+        result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
+
+        if account.ksa_account_title in purchases_data:
+            purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]
+        else:
+            purchases_data[account.ksa_account_title] = {
+                "amount": 0,
+                "adjustment": 0,
+                "vat": result["debit"] - result["credit"],
             }
 
     for key, value in purchases_data.items():
-        if "amount" not in value:
-            value["amount"] = 0
-        if "adjustment" not in value:
-            value["adjustment"] = 0
-        if "vat" not in value:
-            value["vat"] = 0
+        value["amount"] = value.get("amount", 0)
+        value["adjustment"] = value.get("adjustment", 0)
+        value["vat"] = value.get("vat", 0)
 
         append_data(data, key, value["amount"], value["adjustment"], value["vat"])
         grand_total_taxable_amount += value["amount"]
@@ -153,6 +146,7 @@ def get_data(filters):
     )
 
     return data
+
 
 def get_columns():
     return [
@@ -177,6 +171,7 @@ def get_columns():
         },
     ]
 
+
 def append_data(data, title, amount, adjustment_amount, vat_amount):
     """Returns data with appended value."""
     data.append(
@@ -188,6 +183,7 @@ def append_data(data, title, amount, adjustment_amount, vat_amount):
         }
     )
 
+
 def get_accounts(type):
     """Get KSA Accounts of the given type"""
     return frappe.get_list(
@@ -198,6 +194,7 @@ def get_accounts(type):
         ["name", "ksa_account_title"],
         order_by="ksa_account_position asc",
     )
+
 
 def get_account_value(filters, account_name, voucher_types):
 
@@ -283,7 +280,6 @@ def get_purchase_account_value(filters, account_name, voucher_types):
         },
         as_dict=1,
     )
-    frappe.msgprint(str(initial_result))
     # Extract voucher_nos
     voucher_nos = [row['voucher_no'] for row in initial_result]
     if not voucher_nos:
@@ -306,7 +302,6 @@ def get_purchase_account_value(filters, account_name, voucher_types):
     """
 
     # Debug: Print the query
-    frappe.msgprint(query)
 
     result = frappe.db.sql(
         query,
@@ -322,93 +317,9 @@ def get_purchase_account_value(filters, account_name, voucher_types):
     )
 
     # Debug: Print the result
-    frappe.msgprint(str(result))
 
     return {
         "debit": result[0]["debit"] if result[0]["debit"] is not None else 0,
         "credit": result[0]["credit"] if result[0]["credit"] is not None else 0,
     }
 
-
-    """(dict, string, list) => dict
-
-    Get sum of debit and credit between the given date range, filtered by voucher type if provided
-    """
-    from_date = getdate(filters["from_date"])
-    to_date = getdate(filters["to_date"])
-
-    # Retrieve voucher types from the child table
-    voucher_type_filter = ""
-    voucher_type_values = []
-
-    if voucher_types:
-        voucher_type_values = [v.voucher_name for v in voucher_types]
-        voucher_type_filter = "AND gl.voucher_type IN %(voucher_type_values)s"
-
-    # Build the base query
-    query = f"""
-    SELECT
-        SUM(gl.debit_in_account_currency) as debit,
-        SUM(gl.credit_in_account_currency) as credit
-    FROM
-        `tabGL Entry` gl
-    """
-
-    # Add conditional joins based on voucher type
-    if "Journal Entry" in voucher_type_values:
-        query += """
-        LEFT JOIN
-            `tabJournal Entry Account` jea ON gl.voucher_type = 'Journal Entry' 
-            AND jea.parent = gl.voucher_no 
-            AND jea.account = gl.account
-            AND jea.account IN (SELECT name FROM `tabAccount` WHERE ksa_account_type IN ('VAT on Purchase', 'VAT on Expense'))
-        """
-    if "Sales Invoice" in voucher_type_values:
-        query += """
-        LEFT JOIN
-            `tabSales Taxes and Charges` stc ON gl.voucher_type = 'Sales Invoice' 
-            AND stc.parent = gl.voucher_no 
-            AND stc.account_head = gl.account
-            AND stc.account_head IN (SELECT name FROM `tabAccount` WHERE ksa_account_type IN ('VAT on Purchase', 'VAT on Expense'))
-        """
-    if "Purchase Invoice" in voucher_type_values:
-        query += """
-        LEFT JOIN
-            `tabPurchase Taxes and Charges` ptc ON gl.voucher_type = 'Purchase Invoice' 
-            AND ptc.parent = gl.voucher_no 
-            AND ptc.account_head = gl.account
-            AND ptc.account_head IN (SELECT name FROM `tabAccount` WHERE ksa_account_type IN ('VAT on Purchase', 'VAT on Expense'))
-        """
-
-    # Add the WHERE clause
-    query += f"""
-    WHERE
-        gl.company = %(company)s AND
-        gl.is_cancelled = 0 AND
-        gl.posting_date BETWEEN %(from_date)s and %(to_date)s AND
-        gl.account = %(account)s 
-        {voucher_type_filter}
-    """
-
-    # Debug: Print the query
-    frappe.msgprint(query)
-
-    result = frappe.db.sql(
-        query,
-        {
-            "company": filters["company"],
-            "from_date": from_date,
-            "to_date": to_date,
-            "account": account_name,
-            "voucher_type_values": voucher_type_values if voucher_types else None,
-        },
-        as_dict=1,
-    )
-
-    # Debug: Print the result
-    frappe.msgprint(str(result))
-
-    return {
-        "debit": result[0]["debit"] if result[0]["debit"] is not None else 0,
-        "credit": result[0]["credit"] if result[0]["credit"] is not None else 0,
-    }
