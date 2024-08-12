@@ -104,12 +104,18 @@ def get_data(filters):
 
         if account.ksa_account_title in purchases_data:
             purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]
+            if acc_doc.custom_reverse_calculate_purchase_amount:
+                vat_percentage = acc_doc.custom_vat_percentage
+                purchases_data[account.ksa_account_title]["amount"] += (result["debit"] - result["credit"]) / (vat_percentage / 100)
         else:
             purchases_data[account.ksa_account_title] = {
                 "amount": 0,
                 "adjustment": 0,
                 "vat": result["debit"] - result["credit"],
             }
+            if acc_doc.custom_reverse_calculate_purchase_amount:
+                vat_percentage = acc_doc.custom_vat_percentage
+                purchases_data[account.ksa_account_title]["amount"] += (result["debit"] - result["credit"]) / (vat_percentage / 100)
 
     # Getting VAT on Purchases
     vat_purchases_accounts = get_accounts("VAT on Purchases")
