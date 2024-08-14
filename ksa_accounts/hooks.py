@@ -185,6 +185,10 @@ fixtures = [
                 "in",
                 [
                     "Account-custom_include_vat",
+                    "Account-custom_vat_configurations",
+                    "Account-custom_column_break_gea6a",
+                    "Account-custom_reverse_calculate_purchase_amount",
+                    "Account-custom_vat_percentage",
                     "Account-custom_ksa_account_title",
                     "Account-custom_voucher_type",
                     "Account-ksa_account_position",
