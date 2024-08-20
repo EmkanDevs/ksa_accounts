@@ -14,6 +14,8 @@ def get_data(filters):
     grand_total_taxable_amount = 0
     grand_total_taxable_adjustment_amount = 0
     grand_total_tax = 0
+
+    total_tax_difference =0
     append_data(data, "VAT on Sales", "", "", "")
 
     # Getting Sales
@@ -33,6 +35,7 @@ def get_data(filters):
                 "adjustment": result["debit"],
                 "vat": 0,
             }
+    
 
     # Getting VAT on Sales
     vat_sales_accounts = get_accounts("VAT on Sales")
@@ -95,6 +98,22 @@ def get_data(filters):
                 "adjustment": result["credit"],
                 "vat": 0,
             }
+    
+    int_pur = get_accounts("International Purchase")
+    purchases_data = {}
+
+    for account in int_pur:
+        acc_doc = frappe.get_doc("Account", account.name)
+        result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
+
+        if account.ksa_account_title in purchases_data:
+            purchases_data[account.ksa_account_title]["amount"] += result["credit"]
+        else:
+            purchases_data[account.ksa_account_title] = {
+                "amount": result["credit"],
+                "adjustment": 0,
+                "vat": 0,
+            }
 
     # Getting VAT on Expense
     vat_expense_accounts = get_accounts("VAT on Expense")
@@ -141,6 +160,10 @@ def get_data(filters):
         grand_total_taxable_amount += value["amount"]
         grand_total_taxable_adjustment_amount += value["adjustment"]
         grand_total_tax += value["vat"]
+        
+        #calculating vat Difference   
+        total_tax_difference -= value["vat"]
+
 
     # Purchase Grand Total
     append_data(
@@ -149,6 +172,13 @@ def get_data(filters):
         grand_total_taxable_amount,
         grand_total_taxable_adjustment_amount,
         grand_total_tax,
+    )
+    append_data(
+        data,
+        "Difference Amount",
+        0,
+        0,
+        total_tax_difference,
     )
 
     return data
