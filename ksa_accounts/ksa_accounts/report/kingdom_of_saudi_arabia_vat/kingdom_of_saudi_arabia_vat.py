@@ -11,11 +11,10 @@ def execute(filters=None):
 def get_data(filters):
     data = []
     # Sales Heading
-    grand_total_taxable_amount = 0
-    grand_total_taxable_adjustment_amount = 0
-    grand_total_tax = 0
+    grand_total_sales_amount = 0
+    grand_total_sales_adjustment_amount = 0
+    grand_total_sales_vat = 0
 
-    total_tax_difference =0
     append_data(data, "VAT on Sales", "", "", "")
 
     # Getting Sales
@@ -58,23 +57,27 @@ def get_data(filters):
         value["vat"] = value.get("vat", 0)
 
         append_data(data, key, value["amount"], value["adjustment"], value["vat"])  # noqa
-        grand_total_taxable_amount += value["amount"]
-        grand_total_taxable_adjustment_amount += value["adjustment"]
-        grand_total_tax += value["vat"]
+        grand_total_sales_amount += value["amount"]
+        grand_total_sales_adjustment_amount += value["adjustment"]
+        grand_total_sales_vat += value["vat"]
 
     # Sales Grand Total
     append_data(
         data,
         "Grand Total",
-        grand_total_taxable_amount,
-        grand_total_taxable_adjustment_amount,
-        grand_total_tax,
+        grand_total_sales_amount,
+        grand_total_sales_adjustment_amount,
+        grand_total_sales_vat,
     )
 
     # Blank Line
     append_data(data, "", "", "", "")
 
     # Purchase Heading
+    grand_total_purchase_amount = 0
+    grand_total_purchase_adjustment_amount = 0
+    grand_total_purchase_vat = 0
+
     append_data(data, "VAT on Purchases", "", "", "")
 
     # Getting Purchases
@@ -157,22 +160,22 @@ def get_data(filters):
         value["vat"] = value.get("vat", 0)
 
         append_data(data, key, value["amount"], value["adjustment"], value["vat"])
-        grand_total_taxable_amount += value["amount"]
-        grand_total_taxable_adjustment_amount += value["adjustment"]
-        grand_total_tax += value["vat"]
+        grand_total_purchase_amount += value["amount"]
+        grand_total_purchase_adjustment_amount += value["adjustment"]
+        grand_total_purchase_vat += value["vat"]
         
-        #calculating vat Difference   
-        total_tax_difference -= value["vat"]
-
-
     # Purchase Grand Total
     append_data(
         data,
         "Grand Total",
-        grand_total_taxable_amount,
-        grand_total_taxable_adjustment_amount,
-        grand_total_tax,
+        grand_total_purchase_amount,
+        grand_total_purchase_adjustment_amount,
+        grand_total_purchase_vat,
     )
+
+    # Calculate VAT Difference
+    total_tax_difference = grand_total_purchase_vat - grand_total_sales_vat
+
     append_data(
         data,
         "Difference Amount",
@@ -182,7 +185,6 @@ def get_data(filters):
     )
 
     return data
-
 
 def get_columns():
     return [
