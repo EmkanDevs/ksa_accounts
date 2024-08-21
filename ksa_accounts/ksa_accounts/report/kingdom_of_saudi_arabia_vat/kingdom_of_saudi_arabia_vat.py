@@ -91,7 +91,6 @@ def get_data(filters):
             result = get_purchase_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
         else:
             result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
-
         if account.ksa_account_title in purchases_data:
             purchases_data[account.ksa_account_title]["amount"] += result["debit"]
             purchases_data[account.ksa_account_title]["adjustment"] += result["credit"]
@@ -103,8 +102,6 @@ def get_data(filters):
             }
     
     int_pur = get_accounts("International Purchase")
-    purchases_data = {}
-
     for account in int_pur:
         acc_doc = frappe.get_doc("Account", account.name)
         result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
@@ -174,7 +171,7 @@ def get_data(filters):
     )
 
     # Calculate VAT Difference
-    total_tax_difference = grand_total_purchase_vat - grand_total_sales_vat
+    total_tax_difference = grand_total_sales_vat - grand_total_purchase_vat
 
     append_data(
         data,
