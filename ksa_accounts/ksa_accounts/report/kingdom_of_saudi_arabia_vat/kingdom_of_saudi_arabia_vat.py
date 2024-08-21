@@ -27,7 +27,7 @@ def get_data(filters):
 
         if account.ksa_account_title in sales_data:
             sales_data[account.ksa_account_title]["amount"] += result["credit"]
-            sales_data[account.ksa_account_title]["adjustment"] += result["debit"]
+            sales_data[account.ksa_account_title]["adjustment"] += result["debit"]  # noqa
         else:
             sales_data[account.ksa_account_title] = {
                 "amount": result["credit"],
@@ -43,7 +43,7 @@ def get_data(filters):
         result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
 
         if account.ksa_account_title in sales_data:
-            sales_data[account.ksa_account_title]["vat"] += result["credit"] - result["debit"]
+            sales_data[account.ksa_account_title]["vat"] += result["credit"] - result["debit"]  # noqa
         else:
             sales_data[account.ksa_account_title] = {
                 "amount": 0,
@@ -92,8 +92,8 @@ def get_data(filters):
         else:
             result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
         if account.ksa_account_title in purchases_data:
-            purchases_data[account.ksa_account_title]["amount"] += result["debit"]
-            purchases_data[account.ksa_account_title]["adjustment"] += result["credit"]
+            purchases_data[account.ksa_account_title]["amount"] += result["debit"]  # noqa
+            purchases_data[account.ksa_account_title]["adjustment"] += result["credit"]  # noqa
         else:
             purchases_data[account.ksa_account_title] = {
                 "amount": result["debit"],
@@ -107,7 +107,7 @@ def get_data(filters):
         result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
 
         if account.ksa_account_title in purchases_data:
-            purchases_data[account.ksa_account_title]["amount"] += result["credit"]
+            purchases_data[account.ksa_account_title]["amount"] += result["credit"]  # noqa
         else:
             purchases_data[account.ksa_account_title] = {
                 "amount": result["credit"],
@@ -122,10 +122,10 @@ def get_data(filters):
         result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
 
         if account.ksa_account_title in purchases_data:
-            purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]
+            purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]  # noqa
             if acc_doc.custom_reverse_calculate_purchase_amount:
                 vat_percentage = acc_doc.custom_vat_percentage
-                purchases_data[account.ksa_account_title]["amount"] += (result["debit"] - result["credit"]) / (vat_percentage / 100)
+                purchases_data[account.ksa_account_title]["amount"] += (result["debit"] - result["credit"]) / (vat_percentage / 100)  # noqa
         else:
             purchases_data[account.ksa_account_title] = {
                 "amount": 0,
@@ -134,7 +134,7 @@ def get_data(filters):
             }
             if acc_doc.custom_reverse_calculate_purchase_amount:
                 vat_percentage = acc_doc.custom_vat_percentage
-                purchases_data[account.ksa_account_title]["amount"] += (result["debit"] - result["credit"]) / (vat_percentage / 100)
+                purchases_data[account.ksa_account_title]["amount"] += (result["debit"] - result["credit"]) / (vat_percentage / 100)  # noqa
 
     # Getting VAT on Purchases
     vat_purchases_accounts = get_accounts("VAT on Purchases")
@@ -143,7 +143,7 @@ def get_data(filters):
         result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
 
         if account.ksa_account_title in purchases_data:
-            purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]
+            purchases_data[account.ksa_account_title]["vat"] += result["debit"] - result["credit"]  # noqa
         else:
             purchases_data[account.ksa_account_title] = {
                 "amount": 0,
@@ -156,7 +156,7 @@ def get_data(filters):
         value["adjustment"] = value.get("adjustment", 0)
         value["vat"] = value.get("vat", 0)
 
-        append_data(data, key, value["amount"], value["adjustment"], value["vat"])
+        append_data(data, key, value["amount"], value["adjustment"], value["vat"])  # noqa
         grand_total_purchase_amount += value["amount"]
         grand_total_purchase_adjustment_amount += value["adjustment"]
         grand_total_purchase_vat += value["vat"]
@@ -185,7 +185,7 @@ def get_data(filters):
 
 def get_columns():
     return [
-        {"fieldname": "title", "label": _("Title"), "fieldtype": "Data", "width": 300},
+        {"fieldname": "title", "label": _("Title"), "fieldtype": "Data", "width": 300},  # noqa
         {
             "fieldname": "amount",
             "label": _("Amount (SAR)"),
@@ -235,7 +235,8 @@ def get_account_value(filters, account_name, voucher_types):
 
     """(dict, string, list) => dict
 
-    Get sum of debit and credit between the given date range, filtered by voucher type if provided
+    Get sum of debit and credit between the given date range, 
+    filtered by voucher type if provided
     """
     from_date = getdate(filters["from_date"])
     to_date = getdate(filters["to_date"])
@@ -268,7 +269,7 @@ def get_account_value(filters, account_name, voucher_types):
             "from_date": from_date,
             "to_date": to_date,
             "account": account_name,
-            "voucher_type_values": voucher_type_values if voucher_types else None,
+            "voucher_type_values": voucher_type_values if voucher_types else None,  # noqa
         },
         as_dict=1,
     )
@@ -282,7 +283,8 @@ def get_account_value(filters, account_name, voucher_types):
 def get_purchase_account_value(filters, account_name, voucher_types):
     """(dict, string, list) => dict
 
-    Get sum of debit and credit between the given date range, filtered by voucher type if provided
+    Get sum of debit and credit between the given date range,
+    filtered by voucher type if provided
     """
     from_date = getdate(filters["from_date"])
     to_date = getdate(filters["to_date"])
@@ -346,7 +348,7 @@ def get_purchase_account_value(filters, account_name, voucher_types):
             "to_date": to_date,
             "account": account_name,
             "voucher_nos": tuple(voucher_nos),  # Use tuple for IN clause
-            "voucher_type_values": voucher_type_values if voucher_types else None,
+            "voucher_type_values": voucher_type_values if voucher_types else None,  # noqa
         },
         as_dict=1,
     )
@@ -355,6 +357,6 @@ def get_purchase_account_value(filters, account_name, voucher_types):
 
     return {
         "debit": result[0]["debit"] if result[0]["debit"] is not None else 0,
-        "credit": result[0]["credit"] if result[0]["credit"] is not None else 0,
+        "credit": result[0]["credit"] if result[0]["credit"] is not None else 0,  # noqa
     }
 
