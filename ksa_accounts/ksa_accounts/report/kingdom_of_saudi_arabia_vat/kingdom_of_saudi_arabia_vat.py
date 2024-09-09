@@ -35,6 +35,22 @@ def get_data(filters):
                 "vat": 0,
             }
 
+    # Getting International Sales
+    interantion_sales = get_accounts("International Sales")
+    for account in interantion_sales:
+        acc_doc = frappe.get_doc("Account", account.name)
+        result = get_account_value(filters, account.name, acc_doc.custom_voucher_type)  # noqa
+
+        if account.ksa_account_title in sales_data:
+            sales_data[account.ksa_account_title]["amount"] += result["debit"]
+            sales_data[account.ksa_account_title]["adjustment"] += result["credit"]  # noqa
+        else:
+            sales_data[account.ksa_account_title] = {
+                "amount": result["debit"],
+                "adjustment": result["credit"],
+                "vat": 0,
+            }
+
     # Getting VAT on Sales
     vat_sales_accounts = get_accounts("VAT on Sales")
     for account in vat_sales_accounts:
