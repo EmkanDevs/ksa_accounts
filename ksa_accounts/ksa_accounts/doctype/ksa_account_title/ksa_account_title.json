@@ -7,23 +7,12 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_kwos",
-  "amended_from",
   "ksa_account_title"
  ],
  "fields": [
   {
    "fieldname": "section_break_kwos",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "KSA Account Tittle",
-   "print_hide": 1,
-   "read_only": 1,
-   "search_index": 1
   },
   {
    "fieldname": "ksa_account_title",
@@ -35,9 +24,8 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "is_submittable": 1,
  "links": [],
- "modified": "2024-06-14 19:11:49.504973",
+ "modified": "2024-06-26 09:36:16.715567",
  "modified_by": "Administrator",
  "module": "KSA Accounts",
  "name": "KSA Account Title",
@@ -54,7 +42,6 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "submit": 1,
    "write": 1
   }
  ],
