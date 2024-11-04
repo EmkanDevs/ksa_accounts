@@ -97,8 +97,8 @@ app_license = "MIT"
 
 doc_events = {
     "Sales Invoice": {
-        "validate": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
-        "on_submit": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
+        "validate": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",  # noqa
+        "on_submit": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",  # noqa
     }
 }
 
