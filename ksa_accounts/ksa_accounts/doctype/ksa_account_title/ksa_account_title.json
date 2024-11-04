@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:ksa_account_title",
+ "creation": "2024-06-14 19:10:41.813842",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_kwos",
+  "ksa_account_title"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_kwos",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "ksa_account_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Ksa Account Title",
+   "reqd": 1,
+   "unique": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-06-26 09:36:16.715567",
+ "modified_by": "Administrator",
+ "module": "KSA Accounts",
+ "name": "KSA Account Title",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
