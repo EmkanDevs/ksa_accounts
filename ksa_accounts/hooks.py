@@ -97,8 +97,8 @@ app_license = "MIT"
 
 doc_events = {
     "Sales Invoice": {
-        "validate": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
-        "on_submit": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",
+        "validate": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",  # noqa
+        "on_submit": "ksa_accounts.events.accounts.sales_invoice.create_advance_retention_entry",  # noqa
     }
 }
 
@@ -184,6 +184,12 @@ fixtures = [
                 "name",
                 "in",
                 [
+                    "Account-custom_include_vat",
+                    "Account-custom_vat_configurations",
+                    "Account-custom_column_break_gea6a",
+                    "Account-custom_reverse_calculate_purchase_amount",
+                    "Account-custom_vat_percentage",
+                    "Account-custom_note",
                     "Account-custom_ksa_account_title",
                     "Account-custom_voucher_type",
                     "Account-ksa_account_position",
@@ -196,5 +202,15 @@ fixtures = [
                 ],
             ]
         ],
-    }
+    },
+    {
+        "dt": "Property Setter",
+        "filters": [
+            [
+                "name",
+                "in",
+                ["Journal Entry-voucher_type-Options"],
+            ]
+        ],
+    },
 ]
