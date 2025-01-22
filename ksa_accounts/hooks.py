@@ -190,7 +190,6 @@ fixtures = [
                     "Account-custom_reverse_calculate_purchase_amount",
                     "Account-custom_vat_percentage",
                     "Account-custom_note",
-                    "Account-custom_ksa_account_title",
                     "Account-custom_voucher_type",
                     "Account-ksa_account_position",
                     "Account-ksa_account_title",
