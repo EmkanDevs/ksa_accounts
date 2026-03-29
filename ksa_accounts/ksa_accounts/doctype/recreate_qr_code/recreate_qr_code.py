@@ -3,13 +3,29 @@
 
 import frappe
 from frappe.model.document import Document
-from erpnext.regional.saudi_arabia.utils import create_qr_code
+
+
+def _get_create_qr_code():
+    """Resolve create_qr_code from whichever KSA app is installed."""
+    for module_path in (
+        "erpnext.regional.saudi_arabia.utils",
+        "ksa.saudi_arabia.utils",
+    ):
+        try:
+            return frappe.get_attr(f"{module_path}.create_qr_code")
+        except (ImportError, AttributeError):
+            continue
+    frappe.throw(
+        "No KSA QR-code provider found. Install ERPNext KSA regional or the KSA app."
+    )
 
 
 class RecreateQRCode(Document):
     @frappe.whitelist()
     def recreate_qr_code(self):
         self._validate_mandatory()
+        create_qr_code = _get_create_qr_code()
+
         """Delete existing QR code and add new ones for Sales Invoices"""
         sales_invoices = frappe.get_all(
             "Sales Invoice",
