@@ -83,7 +83,8 @@ def _gl_totals(filters, accounts, info, joins="", extra_where=""):
     by_filter = {}
     for account in accounts:
         voucher_types = info[account].custom_voucher_type
-        key = tuple(sorted({v.voucher_name for v in voucher_types})) if voucher_types else ()
+        # Skip blank rows: voucher_name is not mandatory, and sorting None with str fails
+        key = tuple(sorted({v.voucher_name for v in voucher_types if v.voucher_name}))
         by_filter.setdefault(key, []).append(account)
 
     totals = {account: {"debit": 0, "credit": 0} for account in accounts}
